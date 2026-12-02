@@ -969,6 +969,19 @@ type Facts struct {
 	// kernel_release is the running kernel, as `uname -r` prints it — what
 	// decides kernel features (openat2 needs 5.6) that os-release does not.
 	KernelRelease string `protobuf:"bytes,12,opt,name=kernel_release,json=kernelRelease,proto3" json:"kernel_release,omitempty"`
+	// Cpu is the processor identity — what separates two hosts with the
+	// same core count but different silicon. A hardware key, stable across
+	// reboots; the frequencies are not part of a key (they scale).
+	Cpu *Facts_Cpu `protobuf:"bytes,13,opt,name=cpu,proto3" json:"cpu,omitempty"`
+	// system_vendor is who presents the machine, from the DMI system
+	// vendor (/sys/class/dmi/id/sys_vendor), else /sys/hypervisor/type:
+	// the hypervisor on a VM ("QEMU", "Amazon EC2", "Google"), the hardware
+	// maker on bare metal. `virtualized` is what tells the two apart. Empty
+	// where neither is readable.
+	SystemVendor string `protobuf:"bytes,14,opt,name=system_vendor,json=systemVendor,proto3" json:"system_vendor,omitempty"`
+	// virtualized is set when the CPU reports the "hypervisor" flag: a VM,
+	// whatever the vendor string says.
+	Virtualized   bool `protobuf:"varint,15,opt,name=virtualized,proto3" json:"virtualized,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1085,6 +1098,27 @@ func (x *Facts) GetKernelRelease() string {
 		return x.KernelRelease
 	}
 	return ""
+}
+
+func (x *Facts) GetCpu() *Facts_Cpu {
+	if x != nil {
+		return x.Cpu
+	}
+	return nil
+}
+
+func (x *Facts) GetSystemVendor() string {
+	if x != nil {
+		return x.SystemVendor
+	}
+	return ""
+}
+
+func (x *Facts) GetVirtualized() bool {
+	if x != nil {
+		return x.Virtualized
+	}
+	return false
 }
 
 // Heartbeat proves liveness and carries the current container set, so a
@@ -1551,6 +1585,106 @@ func (x *Facts_Interface) GetAddresses() []string {
 	return nil
 }
 
+type Facts_Cpu struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ModelName      string                 `protobuf:"bytes,1,opt,name=model_name,json=modelName,proto3" json:"model_name,omitempty"` // /proc/cpuinfo "model name"
+	VendorId       string                 `protobuf:"bytes,2,opt,name=vendor_id,json=vendorId,proto3" json:"vendor_id,omitempty"`    // "GenuineIntel", "AuthenticAMD"
+	Sockets        uint32                 `protobuf:"varint,3,opt,name=sockets,proto3" json:"sockets,omitempty"`                     // distinct physical packages
+	CoresPerSocket uint32                 `protobuf:"varint,4,opt,name=cores_per_socket,json=coresPerSocket,proto3" json:"cores_per_socket,omitempty"`
+	ThreadsPerCore uint32                 `protobuf:"varint,5,opt,name=threads_per_core,json=threadsPerCore,proto3" json:"threads_per_core,omitempty"`
+	BaseMhz        uint32                 `protobuf:"varint,6,opt,name=base_mhz,json=baseMhz,proto3" json:"base_mhz,omitempty"`       // cpufreq base_frequency; 0 when absent
+	MaxMhz         uint32                 `protobuf:"varint,7,opt,name=max_mhz,json=maxMhz,proto3" json:"max_mhz,omitempty"`          // cpufreq cpuinfo_max_freq
+	NumaNodes      uint32                 `protobuf:"varint,8,opt,name=numa_nodes,json=numaNodes,proto3" json:"numa_nodes,omitempty"` // /sys/devices/system/node/nodeN
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *Facts_Cpu) Reset() {
+	*x = Facts_Cpu{}
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Facts_Cpu) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Facts_Cpu) ProtoMessage() {}
+
+func (x *Facts_Cpu) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Facts_Cpu.ProtoReflect.Descriptor instead.
+func (*Facts_Cpu) Descriptor() ([]byte, []int) {
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{11, 1}
+}
+
+func (x *Facts_Cpu) GetModelName() string {
+	if x != nil {
+		return x.ModelName
+	}
+	return ""
+}
+
+func (x *Facts_Cpu) GetVendorId() string {
+	if x != nil {
+		return x.VendorId
+	}
+	return ""
+}
+
+func (x *Facts_Cpu) GetSockets() uint32 {
+	if x != nil {
+		return x.Sockets
+	}
+	return 0
+}
+
+func (x *Facts_Cpu) GetCoresPerSocket() uint32 {
+	if x != nil {
+		return x.CoresPerSocket
+	}
+	return 0
+}
+
+func (x *Facts_Cpu) GetThreadsPerCore() uint32 {
+	if x != nil {
+		return x.ThreadsPerCore
+	}
+	return 0
+}
+
+func (x *Facts_Cpu) GetBaseMhz() uint32 {
+	if x != nil {
+		return x.BaseMhz
+	}
+	return 0
+}
+
+func (x *Facts_Cpu) GetMaxMhz() uint32 {
+	if x != nil {
+		return x.MaxMhz
+	}
+	return 0
+}
+
+func (x *Facts_Cpu) GetNumaNodes() uint32 {
+	if x != nil {
+		return x.NumaNodes
+	}
+	return 0
+}
+
 type Facts_Disk struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	Name       string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // kernel name: "nvme0n1", "sda", "vdb"
@@ -1568,7 +1702,7 @@ type Facts_Disk struct {
 
 func (x *Facts_Disk) Reset() {
 	*x = Facts_Disk{}
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[20]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1580,7 +1714,7 @@ func (x *Facts_Disk) String() string {
 func (*Facts_Disk) ProtoMessage() {}
 
 func (x *Facts_Disk) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_agent_v1_agent_proto_msgTypes[20]
+	mi := &file_proto_agent_v1_agent_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1593,7 +1727,7 @@ func (x *Facts_Disk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Facts_Disk.ProtoReflect.Descriptor instead.
 func (*Facts_Disk) Descriptor() ([]byte, []int) {
-	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{11, 1}
+	return file_proto_agent_v1_agent_proto_rawDescGZIP(), []int{11, 2}
 }
 
 func (x *Facts_Disk) GetName() string {
@@ -1701,7 +1835,7 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\x05Hello\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12#\n" +
 	"\ragent_version\x18\x02 \x01(\tR\fagentVersion\x12%\n" +
-	"\x05facts\x18\x03 \x01(\v2\x0f.agent.v1.FactsR\x05facts\"\xa0\x05\n" +
+	"\x05facts\x18\x03 \x01(\v2\x0f.agent.v1.FactsR\x05facts\"\x93\b\n" +
 	"\x05Facts\x12\x1a\n" +
 	"\bhostname\x18\x01 \x01(\tR\bhostname\x12\x0e\n" +
 	"\x02os\x18\x02 \x01(\tR\x02os\x12\x12\n" +
@@ -1717,10 +1851,24 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	" \x03(\v2\x19.agent.v1.Facts.InterfaceR\n" +
 	"interfaces\x12*\n" +
 	"\x05disks\x18\v \x03(\v2\x14.agent.v1.Facts.DiskR\x05disks\x12%\n" +
-	"\x0ekernel_release\x18\f \x01(\tR\rkernelRelease\x1a=\n" +
+	"\x0ekernel_release\x18\f \x01(\tR\rkernelRelease\x12%\n" +
+	"\x03cpu\x18\r \x01(\v2\x13.agent.v1.Facts.CpuR\x03cpu\x12#\n" +
+	"\rsystem_vendor\x18\x0e \x01(\tR\fsystemVendor\x12 \n" +
+	"\vvirtualized\x18\x0f \x01(\bR\vvirtualized\x1a=\n" +
 	"\tInterface\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1c\n" +
-	"\taddresses\x18\x02 \x03(\tR\taddresses\x1a\xba\x01\n" +
+	"\taddresses\x18\x02 \x03(\tR\taddresses\x1a\x82\x02\n" +
+	"\x03Cpu\x12\x1d\n" +
+	"\n" +
+	"model_name\x18\x01 \x01(\tR\tmodelName\x12\x1b\n" +
+	"\tvendor_id\x18\x02 \x01(\tR\bvendorId\x12\x18\n" +
+	"\asockets\x18\x03 \x01(\rR\asockets\x12(\n" +
+	"\x10cores_per_socket\x18\x04 \x01(\rR\x0ecoresPerSocket\x12(\n" +
+	"\x10threads_per_core\x18\x05 \x01(\rR\x0ethreadsPerCore\x12\x19\n" +
+	"\bbase_mhz\x18\x06 \x01(\rR\abaseMhz\x12\x17\n" +
+	"\amax_mhz\x18\a \x01(\rR\x06maxMhz\x12\x1d\n" +
+	"\n" +
+	"numa_nodes\x18\b \x01(\rR\tnumaNodes\x1a\xba\x01\n" +
 	"\x04Disk\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n" +
 	"\n" +
@@ -1787,7 +1935,7 @@ func file_proto_agent_v1_agent_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_agent_v1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_proto_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_proto_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_proto_agent_v1_agent_proto_goTypes = []any{
 	(ContainerState)(0),     // 0: agent.v1.ContainerState
 	(*SessionRequest)(nil),  // 1: agent.v1.SessionRequest
@@ -1810,8 +1958,9 @@ var file_proto_agent_v1_agent_proto_goTypes = []any{
 	(*StopContainer)(nil),   // 18: agent.v1.StopContainer
 	(*CommandResult)(nil),   // 19: agent.v1.CommandResult
 	(*Facts_Interface)(nil), // 20: agent.v1.Facts.Interface
-	(*Facts_Disk)(nil),      // 21: agent.v1.Facts.Disk
-	nil,                     // 22: agent.v1.ContainerSpec.EnvEntry
+	(*Facts_Cpu)(nil),       // 21: agent.v1.Facts.Cpu
+	(*Facts_Disk)(nil),      // 22: agent.v1.Facts.Disk
+	nil,                     // 23: agent.v1.ContainerSpec.EnvEntry
 }
 var file_proto_agent_v1_agent_proto_depIdxs = []int32{
 	11, // 0: agent.v1.SessionRequest.hello:type_name -> agent.v1.Hello
@@ -1831,18 +1980,19 @@ var file_proto_agent_v1_agent_proto_depIdxs = []int32{
 	3,  // 14: agent.v1.SessionResponse.decommission:type_name -> agent.v1.Decommission
 	12, // 15: agent.v1.Hello.facts:type_name -> agent.v1.Facts
 	20, // 16: agent.v1.Facts.interfaces:type_name -> agent.v1.Facts.Interface
-	21, // 17: agent.v1.Facts.disks:type_name -> agent.v1.Facts.Disk
-	16, // 18: agent.v1.Heartbeat.containers:type_name -> agent.v1.ContainerReport
-	22, // 19: agent.v1.ContainerSpec.env:type_name -> agent.v1.ContainerSpec.EnvEntry
-	0,  // 20: agent.v1.ContainerReport.state:type_name -> agent.v1.ContainerState
-	15, // 21: agent.v1.EnsureContainer.spec:type_name -> agent.v1.ContainerSpec
-	1,  // 22: agent.v1.AgentAPI.Session:input_type -> agent.v1.SessionRequest
-	2,  // 23: agent.v1.AgentAPI.Session:output_type -> agent.v1.SessionResponse
-	23, // [23:24] is the sub-list for method output_type
-	22, // [22:23] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	22, // 17: agent.v1.Facts.disks:type_name -> agent.v1.Facts.Disk
+	21, // 18: agent.v1.Facts.cpu:type_name -> agent.v1.Facts.Cpu
+	16, // 19: agent.v1.Heartbeat.containers:type_name -> agent.v1.ContainerReport
+	23, // 20: agent.v1.ContainerSpec.env:type_name -> agent.v1.ContainerSpec.EnvEntry
+	0,  // 21: agent.v1.ContainerReport.state:type_name -> agent.v1.ContainerState
+	15, // 22: agent.v1.EnsureContainer.spec:type_name -> agent.v1.ContainerSpec
+	1,  // 23: agent.v1.AgentAPI.Session:input_type -> agent.v1.SessionRequest
+	2,  // 24: agent.v1.AgentAPI.Session:output_type -> agent.v1.SessionResponse
+	24, // [24:25] is the sub-list for method output_type
+	23, // [23:24] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_proto_agent_v1_agent_proto_init() }
@@ -1875,7 +2025,7 @@ func file_proto_agent_v1_agent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_agent_v1_agent_proto_rawDesc), len(file_proto_agent_v1_agent_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   22,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

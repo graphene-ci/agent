@@ -32,6 +32,8 @@ func Collect() *agentpb.Facts {
 	f.OsReleaseId, f.OsReleaseLike, f.OsReleaseVersion = osRelease()
 	f.Disks = collectDisks("/")
 	f.KernelRelease = kernelRelease("/")
+	f.Cpu = collectCPU("/")
+	f.SystemVendor, f.Virtualized = system("/")
 	return f
 }
 

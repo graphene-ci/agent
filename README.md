@@ -73,6 +73,16 @@ rotational, transport, model, serial and `/dev/disk/by-id` names), read from
 `/sys/block` — virtual devices (loop, zram, device-mapper) are left out — and the
 running kernel release from `/proc/sys/kernel/osrelease`.
 
+The processor identity rides along: model name and vendor id from
+`/proc/cpuinfo`; sockets, cores per socket and threads per core from sysfs
+topology (`/proc/cpuinfo` counts them where a hypervisor reports no core
+ids); base and maximum frequency from cpufreq, absent on many VMs; the NUMA
+node count. `system_vendor` is the DMI system vendor (`/sys/hypervisor/type`
+where DMI is unreadable): the hypervisor on a VM, the hardware maker on bare
+metal. `virtualized` is what tells the two apart — the CPU's `hypervisor`
+flag. A field its source lacks stays empty; facts never keep an agent from
+connecting.
+
 ## Release
 
 A pushed semver tag (`vX.Y.Z`) publishes the binaries to a GitHub Release:
