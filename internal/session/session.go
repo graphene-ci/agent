@@ -213,6 +213,10 @@ func (s *Session) serve(ctx context.Context, stream agentpb.AgentAPI_SessionClie
 	if ack == nil {
 		return errors.New("server did not ack hello")
 	}
+	s.tail.setLabels(ack.GetLabels())
+	if s.obs != nil {
+		s.obs.setLabels(ack.GetLabels())
+	}
 	// Self-update: the server serves the canonical agent binary and its
 	// digest. If ours differs, download the new one and re-exec — the
 	// binary that installs at boot is otherwise frozen forever (RotateToken

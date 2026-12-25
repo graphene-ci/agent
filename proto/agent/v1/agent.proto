@@ -202,6 +202,10 @@ message HelloAck {
   // /agent/binary. An agent whose own digest differs self-updates:
   // downloads the new binary and re-execs. Empty disables the check.
   string agent_binary_digest = 2;
+  // Labels are the user labels of the agent's record. The agent puts them
+  // on the telemetry it ships itself — its own log, the containers'
+  // output — as graphene.label.<key>.
+  map<string, string> labels = 3;
 }
 
 // ContainerSpec describes one hosted container: the user worker of one

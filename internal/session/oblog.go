@@ -23,7 +23,6 @@ import (
 	collogspb "go.opentelemetry.io/proto/otlp/collector/logs/v1"
 	commonpb "go.opentelemetry.io/proto/otlp/common/v1"
 	logspb "go.opentelemetry.io/proto/otlp/logs/v1"
-	resourcepb "go.opentelemetry.io/proto/otlp/resource/v1"
 	"google.golang.org/grpc"
 
 	"github.com/graphene-ci/pipeline/pkg/id"
@@ -40,6 +39,7 @@ type obsShip struct {
 	agentId string
 	mu      sync.Mutex
 	conn    *grpc.ClientConn
+	labels  map[string]string
 	ring    []*logspb.LogRecord
 }
 
@@ -50,6 +50,15 @@ func NewObsShip(agentId string) *obsShip { return &obsShip{agentId: agentId} }
 func (s *obsShip) setConn(conn *grpc.ClientConn) {
 	s.mu.Lock()
 	s.conn = conn
+	s.mu.Unlock()
+}
+
+// setLabels takes the labels of the agent's record, as the server named
+// them at the start of the session; they outlive the session, so what the
+// ring holds from a disconnect ships with them.
+func (s *obsShip) setLabels(labels map[string]string) {
+	s.mu.Lock()
+	s.labels = labels
 	s.mu.Unlock()
 }
 
@@ -104,15 +113,11 @@ func (s *obsShip) flush(ctx context.Context) {
 	}
 	batch := s.ring
 	s.ring = nil
-	conn := s.conn
+	conn, labels := s.conn, s.labels
 	s.mu.Unlock()
 
 	req := &collogspb.ExportLogsServiceRequest{ResourceLogs: []*logspb.ResourceLogs{{
-		Resource: &resourcepb.Resource{Attributes: []*commonpb.KeyValue{
-			strAttr("service.name", "graphene-agent"),
-			strAttr("graphene.agent", s.agentId),
-			strAttr("graphene.role", "agent"),
-		}},
+		Resource:  agentResource(s.agentId, labels),
 		ScopeLogs: []*logspb.ScopeLogs{{LogRecords: batch}},
 	}}}
 	sendCtx, cancel := context.WithTimeout(ctx, 5*time.Second)

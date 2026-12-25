@@ -17,7 +17,6 @@ import (
 	collogspb "go.opentelemetry.io/proto/otlp/collector/logs/v1"
 	commonpb "go.opentelemetry.io/proto/otlp/common/v1"
 	logspb "go.opentelemetry.io/proto/otlp/logs/v1"
-	resourcepb "go.opentelemetry.io/proto/otlp/resource/v1"
 	"google.golang.org/grpc"
 
 	"github.com/graphene-ci/agent/pkg/host"
@@ -34,6 +33,7 @@ const (
 type tailers struct {
 	mu     sync.Mutex
 	conn   *grpc.ClientConn
+	labels map[string]string
 	active map[string]context.CancelFunc
 	log    *slog.Logger
 }
@@ -48,6 +48,20 @@ func (t *tailers) setConn(conn *grpc.ClientConn) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	t.conn = conn
+}
+
+// setLabels takes the labels of the agent's record; like the containers,
+// they outlive one session.
+func (t *tailers) setLabels(labels map[string]string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.labels = labels
+}
+
+func (t *tailers) recordLabels() map[string]string {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.labels
 }
 
 func (t *tailers) client() collogspb.LogsServiceClient {
@@ -159,11 +173,7 @@ func (t *tailers) export(ctx context.Context, client collogspb.LogsServiceClient
 		})
 	}
 	req := &collogspb.ExportLogsServiceRequest{ResourceLogs: []*logspb.ResourceLogs{{
-		Resource: &resourcepb.Resource{Attributes: []*commonpb.KeyValue{
-			strAttr("service.name", "graphene-agent"),
-			strAttr("graphene.agent", string(c.AgentId)),
-			strAttr("graphene.role", "agent"),
-		}},
+		Resource:  agentResource(string(c.AgentId), t.recordLabels()),
 		ScopeLogs: []*logspb.ScopeLogs{{LogRecords: records}},
 	}}}
 	sendCtx, cancel := context.WithTimeout(ctx, 5*time.Second)

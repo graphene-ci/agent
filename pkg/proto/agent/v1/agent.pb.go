@@ -1175,8 +1175,12 @@ type HelloAck struct {
 	// /agent/binary. An agent whose own digest differs self-updates:
 	// downloads the new binary and re-execs. Empty disables the check.
 	AgentBinaryDigest string `protobuf:"bytes,2,opt,name=agent_binary_digest,json=agentBinaryDigest,proto3" json:"agent_binary_digest,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Labels are the user labels of the agent's record. The agent puts them
+	// on the telemetry it ships itself — its own log, the containers'
+	// output — as graphene.label.<key>.
+	Labels        map[string]string `protobuf:"bytes,3,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *HelloAck) Reset() {
@@ -1221,6 +1225,13 @@ func (x *HelloAck) GetAgentBinaryDigest() string {
 		return x.AgentBinaryDigest
 	}
 	return ""
+}
+
+func (x *HelloAck) GetLabels() map[string]string {
+	if x != nil {
+		return x.Labels
+	}
+	return nil
 }
 
 // ContainerSpec describes one hosted container: the user worker of one
@@ -1883,10 +1894,14 @@ const file_proto_agent_v1_agent_proto_rawDesc = "" +
 	"\tHeartbeat\x129\n" +
 	"\n" +
 	"containers\x18\x01 \x03(\v2\x19.agent.v1.ContainerReportR\n" +
-	"containers\"g\n" +
+	"containers\"\xda\x01\n" +
 	"\bHelloAck\x12+\n" +
 	"\x11heartbeat_seconds\x18\x01 \x01(\rR\x10heartbeatSeconds\x12.\n" +
-	"\x13agent_binary_digest\x18\x02 \x01(\tR\x11agentBinaryDigest\"\xc3\x01\n" +
+	"\x13agent_binary_digest\x18\x02 \x01(\tR\x11agentBinaryDigest\x126\n" +
+	"\x06labels\x18\x03 \x03(\v2\x1e.agent.v1.HelloAck.LabelsEntryR\x06labels\x1a9\n" +
+	"\vLabelsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc3\x01\n" +
 	"\rContainerSpec\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x15\n" +
 	"\x06run_id\x18\x02 \x01(\tR\x05runId\x12\x14\n" +
@@ -1935,7 +1950,7 @@ func file_proto_agent_v1_agent_proto_rawDescGZIP() []byte {
 }
 
 var file_proto_agent_v1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_proto_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_proto_agent_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_proto_agent_v1_agent_proto_goTypes = []any{
 	(ContainerState)(0),     // 0: agent.v1.ContainerState
 	(*SessionRequest)(nil),  // 1: agent.v1.SessionRequest
@@ -1960,7 +1975,8 @@ var file_proto_agent_v1_agent_proto_goTypes = []any{
 	(*Facts_Interface)(nil), // 20: agent.v1.Facts.Interface
 	(*Facts_Cpu)(nil),       // 21: agent.v1.Facts.Cpu
 	(*Facts_Disk)(nil),      // 22: agent.v1.Facts.Disk
-	nil,                     // 23: agent.v1.ContainerSpec.EnvEntry
+	nil,                     // 23: agent.v1.HelloAck.LabelsEntry
+	nil,                     // 24: agent.v1.ContainerSpec.EnvEntry
 }
 var file_proto_agent_v1_agent_proto_depIdxs = []int32{
 	11, // 0: agent.v1.SessionRequest.hello:type_name -> agent.v1.Hello
@@ -1983,16 +1999,17 @@ var file_proto_agent_v1_agent_proto_depIdxs = []int32{
 	22, // 17: agent.v1.Facts.disks:type_name -> agent.v1.Facts.Disk
 	21, // 18: agent.v1.Facts.cpu:type_name -> agent.v1.Facts.Cpu
 	16, // 19: agent.v1.Heartbeat.containers:type_name -> agent.v1.ContainerReport
-	23, // 20: agent.v1.ContainerSpec.env:type_name -> agent.v1.ContainerSpec.EnvEntry
-	0,  // 21: agent.v1.ContainerReport.state:type_name -> agent.v1.ContainerState
-	15, // 22: agent.v1.EnsureContainer.spec:type_name -> agent.v1.ContainerSpec
-	1,  // 23: agent.v1.AgentAPI.Session:input_type -> agent.v1.SessionRequest
-	2,  // 24: agent.v1.AgentAPI.Session:output_type -> agent.v1.SessionResponse
-	24, // [24:25] is the sub-list for method output_type
-	23, // [23:24] is the sub-list for method input_type
-	23, // [23:23] is the sub-list for extension type_name
-	23, // [23:23] is the sub-list for extension extendee
-	0,  // [0:23] is the sub-list for field type_name
+	23, // 20: agent.v1.HelloAck.labels:type_name -> agent.v1.HelloAck.LabelsEntry
+	24, // 21: agent.v1.ContainerSpec.env:type_name -> agent.v1.ContainerSpec.EnvEntry
+	0,  // 22: agent.v1.ContainerReport.state:type_name -> agent.v1.ContainerState
+	15, // 23: agent.v1.EnsureContainer.spec:type_name -> agent.v1.ContainerSpec
+	1,  // 24: agent.v1.AgentAPI.Session:input_type -> agent.v1.SessionRequest
+	2,  // 25: agent.v1.AgentAPI.Session:output_type -> agent.v1.SessionResponse
+	25, // [25:26] is the sub-list for method output_type
+	24, // [24:25] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_proto_agent_v1_agent_proto_init() }
@@ -2025,7 +2042,7 @@ func file_proto_agent_v1_agent_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_agent_v1_agent_proto_rawDesc), len(file_proto_agent_v1_agent_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   23,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
